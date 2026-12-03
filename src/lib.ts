@@ -43,9 +43,11 @@ export async function exportBackup() {
 export async function validateBackup(file: File) {
   const raw = JSON.parse(await file.text());
   if (raw?.app !== 'MealTrack' || raw?.schemaVersion !== 1 || !Array.isArray(raw.students) || !Array.isArray(raw.attendance) || !Array.isArray(raw.audit) || !raw.settings) throw new Error('This is not a supported MealTrack backup.');
-  const ids = new Set<string>();
-  for (const s of raw.students) { if (!s.id || !s.fullName || ids.has(s.id)) throw new Error('Backup contains a missing or duplicate student ID.'); ids.add(s.id); }
-  for (const a of raw.attendance) if (!ids.has(a.studentId) || !a.date || !['Breakfast','Lunch','Dinner'].includes(a.mealType)) throw new Error('Backup contains an invalid meal record.');
+  const ids = new Set<string>(); const normalizedIds = new Set<string>();
+  for (const s of raw.students) { const normalized=String(s.id??'').trim().toLowerCase();if (!normalized || !String(s.fullName??'').trim() || normalizedIds.has(normalized)) throw new Error('Backup contains a missing or duplicate student ID.');ids.add(s.id);normalizedIds.add(normalized); }
+  for (const a of raw.attendance) if (!ids.has(a.studentId) || !/^\d{4}-\d{2}-\d{2}$/.test(a.date) || !['Breakfast','Lunch','Dinner'].includes(a.mealType) || !Number.isFinite(Date.parse(a.scannedAt))) throw new Error('Backup contains an invalid meal record.');
+  const st=raw.settings;const validMeals=['Breakfast','Lunch','Dinner'];
+  if(st.key!=='main'||st.setupComplete!==true||typeof st.pinHash!=='string'||!st.pinHash.includes(':')||typeof st.recoveryHash!=='string'||!st.recoveryHash.includes(':')||!validMeals.includes(st.activeMeal)||!['light','dark'].includes(st.theme)||typeof st.sound!=='boolean'||typeof st.vibration!=='boolean'||!st.schedules||validMeals.some(m=>!/^\d{2}:\d{2}$/.test(st.schedules[m]?.start??'')||!/^\d{2}:\d{2}$/.test(st.schedules[m]?.end??''))) throw new Error('Backup is missing valid local administrator credentials or settings. Restore a complete MealTrack backup.');
   return raw as { students: Student[]; attendance: Attendance[]; audit: Array<{id?:number;at:string;action:string;detail:string;actor:string}>; settings: AppSettings };
 }
 export async function restoreBackup(data: Awaited<ReturnType<typeof validateBackup>>, replace: boolean) {
