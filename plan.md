@@ -14,20 +14,21 @@ Student import supports header detection, user-mapped columns, editable row prev
 - Root: Vite/TypeScript/Tailwind/PWA config, package manifest, README, plan and outcome-based TODO.
 
 ## Design
-Style options: (A) **Civic Fieldbook** — an editorial school operations console with restrained green ink, warm paper, clear tables (0.08); (B) **Neo-Glass Campus** — translucent panels and vivid gradients (0.04); (C) **Playful Classroom** — colorful illustrated cards and soft rounded shapes (0.07). Selected: **Civic Fieldbook**, for legibility, trust and fast scanning in a busy dining hall.
 
-- **Design Movement:** contemporary civic-service editorial design, adapted for high-contrast tablet touch use.
-- **Core Principles:** glanceable status; large forgiving touch targets; restrained, semantic color; useful density without clutter.
-- **Color Philosophy:** forest green indicates the active operational path and success; warm off-white reduces glare; amber flags duplicates; red is reserved for unknown IDs and destructive warnings; ink/navy anchors data.
-- **Layout Paradigm:** persistent left rail on wide screens, compact bottom navigation on small screens; main work area begins with a clear page title and operational status, then focused panels.
-- **Signature Elements:** a scan-frame motif; a compact meal-session selector; small date/status chips with clear labels.
-- **Interaction Philosophy:** direct manipulation, immediate local confirmation, undo/correction with a trace, no hidden dependencies on connectivity.
-- **Animation:** short 150–220 ms opacity/translate transitions; success pulse only after persisted writes; respect reduced-motion preferences.
-- **Typography System:** system UI sans for dense controls and data; strong size/weight hierarchy; tabular numerals for counts and times.
-- **Brand Essence:** the dependable local meal desk for school dining staff; **clear, steady, accountable**.
-- **Brand Voice:** concise, operational, reassuring. Examples: “Lunch is ready to scan.” “Recorded on this tablet.”
-- **Wordmark & Logo:** custom two-leaf/plate monogram in a rounded square beside the MealTrack wordmark.
-- **Signature Brand Color:** deep campus green `#14704f`.
+The user's supplied MealTrack reference sets the visual direction: a polished campus operations dashboard with a deep-navy navigation rail, vivid blue welcome banner, illustrated school campus, bright attendance cards and a clear recent-activity column. The product remains a practical offline meal desk rather than a static mockup.
+
+- **Design Movement:** campus-modern administration console, inspired by the supplied school dining dashboard.
+- **Core Principles:** glanceable meal status; clear school identity; touch-friendly controls; confident color without obscuring operational data.
+- **Color Philosophy:** midnight navy anchors navigation; campus blue marks primary actions; sky, mint and violet distinguish student/meal summary cards; semantic green/orange/red remains reserved for success, duplicates and unknown IDs.
+- **Layout Paradigm:** persistent dark left rail on wide screens, compact dark bottom navigation on phones, a campus welcome banner above three summary cards and meal-session tiles, with activity beside trends.
+- **Signature Elements:** illustrated school silhouette in the banner; vivid per-meal attendance cards; a persistent local/offline status indicator.
+- **Interaction Philosophy:** direct touch navigation, one-tap route to scanning, immediate local confirmation, no network dependency for normal operations.
+- **Animation:** restrained 150–220 ms transitions; success pulse only after persisted writes; respect reduced-motion preferences.
+- **Typography System:** clear system sans-serif, high-contrast compact labels and large tabular counts for quick reading across a dining counter.
+- **Brand Essence:** the dependable offline meal desk for DODOLA IFA BORU SPECIAL BOARDING SECONDARY SCHOOL; clear, energetic and accountable.
+- **Brand Voice:** concise and reassuring. Examples: “Smart. Fast. Reliable.” “Recorded on this tablet.”
+- **Wordmark & Logo:** MealTrack wordmark paired with the utensil mark, with the full school name shown in the app identity and dashboard welcome banner.
+- **Signature Brand Color:** campus blue `#1477ff`, grounded by deep navy `#081a36`.
 
 ## Constraints
 Normal meal operations must not rely on network access. Camera scanning requires a browser with camera permission and a secure context; manual plain-text ID entry is provided as fallback. Full airplane-mode and camera verification must be done on the actual Android tablet before claiming production-verified offline operation. Hosting (including Vercel) serves app files only; IndexedDB data remains per browser/device and must be backed up before browser-data reset.

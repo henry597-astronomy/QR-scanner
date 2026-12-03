@@ -10,6 +10,7 @@ const fmtTime=(v:string)=>new Date(v).toLocaleTimeString([], {hour:'2-digit',min
 const fmtDate=(v:string)=>new Date(`${v}T12:00:00`).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
 const mealColor=(m:MealType)=>m==='Breakfast'?'#e6a63d':m==='Lunch'?'#3686c9':'#8261c8';
 const nav=[['Dashboard',BarChart3],['Scan QR',Camera],['Students',Users],['Meal Attendance',ClipboardList],['History',History],['Reports',Activity],['Backup & Restore',Database],['Settings',SettingsIcon]] as const;
+const schoolName='DODOLA IFA BORU SPECIAL BOARDING SECONDARY SCHOOL';
 type Page=typeof nav[number][0];
 type ImportRow={id:string;fullName:string;grade:string;className:string;issue:string};
 
@@ -38,19 +39,19 @@ export default function App(){
 
   return <div className={settings.theme==='dark'?'dark min-h-screen':'min-h-screen'}>
     {!settings.setupComplete?<Setup onDone={async(pin,recovery)=>{const s={...await getSettings(),pinHash:await hashSecret(pin),recoveryHash:await hashSecret(recovery),setupComplete:true};await db.settings.put(s);setSettings(s);notify('Administrator PIN saved on this device.')}}/>:<div className="min-h-screen flex">
-      <aside className="hidden md:flex w-[242px] shrink-0 flex-col border-r border-[#e4eae5] bg-white px-4 py-5 dark:bg-[#17231d] dark:border-[#26382f]">
-        <div className="flex items-center gap-3 px-3 mb-8"><div className="w-10 h-10 bg-[#14704f] rounded-[14px] grid place-items-center text-white"><Utensils size={21}/></div><div><div className="font-extrabold tracking-tight text-[18px]">MealTrack</div><div className="text-xs muted">Dining desk</div></div></div>
-        <div className="text-[10px] uppercase tracking-[.16em] font-bold muted px-3 mb-2">Workspace</div>
-        <nav className="space-y-1">{nav.map(([label,Icon])=><button key={label} onClick={()=>setPage(label)} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition ${page===label?'bg-[#e9f4ed] text-[#146a4c] dark:bg-[#1e3a2c] dark:text-[#afe2c3]':'text-[#64736b] hover:bg-[#f4f7f4] dark:hover:bg-[#202e26]'}`}><Icon size={18}/>{label}{label==='Scan QR'&&<span className="ml-auto w-2 h-2 bg-[#35a36e] rounded-full"/>}</button>)}</nav>
-        <div className="mt-auto surface p-3 !shadow-none"><div className="flex items-center gap-2 text-xs font-semibold">{online?<Wifi size={15} className="text-emerald-600"/>:<WifiOff size={15} className="text-amber-600"/>}{online?'Online':'Offline mode'}</div><p className="muted text-[11px] mt-1 mb-0">Records stay on this tablet.</p></div>
+      <aside className="hidden md:flex w-[252px] shrink-0 flex-col border-r border-[#132a4b] bg-[#081a36] px-4 py-5 text-white">
+        <div className="flex items-start gap-3 px-2 mb-8"><div className="w-11 h-11 shrink-0 bg-[#1477ff] rounded-[15px] grid place-items-center text-white shadow-lg shadow-blue-950/30"><Utensils size={22}/></div><div className="min-w-0 pt-0.5"><div className="font-extrabold tracking-tight text-[18px] leading-5">MealTrack</div><div className="text-[10px] text-blue-200 font-semibold tracking-wide">SCHOOL MEAL MANAGER</div><div className="mt-2 text-[9px] leading-[1.45] tracking-[.07em] font-bold text-slate-300">{schoolName}</div></div></div>
+        <div className="text-[10px] uppercase tracking-[.16em] font-bold text-slate-500 px-3 mb-2">Workspace</div>
+        <nav className="space-y-1">{nav.map(([label,Icon])=><button key={label} onClick={()=>setPage(label)} className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition ${page===label?'bg-[#1477ff] text-white shadow-lg shadow-blue-950/25':'text-slate-300 hover:bg-white/10 hover:text-white'}`}><Icon size={18}/>{label}{label==='Scan QR'&&<span className="ml-auto w-2 h-2 bg-[#35a36e] rounded-full"/>}</button>)}</nav>
+        <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-3"><div className="flex items-center gap-2 text-xs font-semibold text-white">{online?<Wifi size={15} className="text-emerald-400"/>:<WifiOff size={15} className="text-amber-300"/>}{online?'Online':'Offline mode'}</div><p className="text-slate-400 text-[11px] mt-1 mb-0">Records stay on this tablet.</p></div>
       </aside>
-      <main className="flex-1 min-w-0 pb-20 md:pb-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 px-4 md:px-8 py-3 border-b border-[#e6ebe7] bg-[#f4f6f2]/95 backdrop-blur dark:bg-[#101915]/95 dark:border-[#26382f]">
-          <div className="flex items-center gap-3"><div className="md:hidden w-9 h-9 bg-[#14704f] rounded-xl grid place-items-center text-white"><Utensils size={18}/></div><div><div className="font-bold text-sm">{page}</div><div className="text-xs muted">{new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}</div></div></div>
-          <div className="flex items-center gap-2"><div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#e2e9e3] bg-white px-3 py-2 dark:bg-[#17231d]"><span className="text-xs muted">Meal session</span><select className="bg-transparent text-sm font-bold outline-none" value={settings.activeMeal} onChange={e=>changeMeal(e.target.value as MealType)}>{mealTypes.map(m=><option key={m}>{m}</option>)}</select><ChevronDown size={14}/></div><button className="btn !min-h-9 !px-3 !py-2" title={online?'Online':'Offline'}>{online?<Wifi size={16}/>:<WifiOff size={16}/>}<span className="hidden sm:inline text-xs">{online?'Online':'Offline'}</span></button><button className="btn btn-primary !min-h-9 !py-2" onClick={()=>setPage('Scan QR')}><Camera size={16}/>Scan</button></div>
+      <main className="flex-1 min-w-0 pb-20 md:pb-0 bg-[#edf3fb] dark:bg-[#0a1426]">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 px-4 md:px-8 py-3 border-b border-[#dce6f4] bg-[#edf3fb]/95 backdrop-blur dark:bg-[#0a1426]/95 dark:border-[#1b2c47]">
+          <div className="flex items-center gap-3"><div className="md:hidden w-9 h-9 bg-[#1477ff] rounded-xl grid place-items-center text-white"><Utensils size={18}/></div><div><div className="font-bold text-sm">{page}</div><div className="text-xs muted">{new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})}</div></div></div>
+          <div className="flex items-center gap-2"><div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#dce6f4] bg-white px-3 py-2 shadow-sm dark:bg-[#12213a]"><span className="text-xs muted">Meal session</span><select className="bg-transparent text-sm font-bold outline-none" value={settings.activeMeal} onChange={e=>changeMeal(e.target.value as MealType)}>{mealTypes.map(m=><option key={m}>{m}</option>)}</select><ChevronDown size={14}/></div><button className="btn !min-h-9 !px-3 !py-2" title={online?'Online':'Offline'}>{online?<Wifi size={16}/>:<WifiOff size={16}/>}<span className="hidden sm:inline text-xs">{online?'Online':'Offline'}</span></button><button className="btn btn-primary !min-h-9 !py-2" onClick={()=>setPage('Scan QR')}><Camera size={16}/>Scan</button></div>
         </header>
-        <div className="max-w-[1440px] mx-auto p-4 md:p-8">
-          {page==='Dashboard'&&<Dashboard students={activeStudents} records={records} audits={audits} setPage={setPage}/>}
+        <div className="max-w-[1500px] mx-auto p-4 md:p-6 xl:p-8">
+          {page==='Dashboard'&&<Dashboard students={activeStudents} records={records} audits={audits} setPage={setPage} activeMeal={settings.activeMeal}/>}
           {page==='Scan QR'&&<Scanner meal={settings.activeMeal} students={students} settings={settings} onMeal={changeMeal} notify={notify}/>}
           {page==='Students'&&<StudentsPage students={students} records={records} protect={protect} notify={notify}/>}
           {(page==='Meal Attendance'||page==='History')&&<AttendancePage records={records} students={students} mealFilter={mealFilter} setMealFilter={setMealFilter} query={query} setQuery={setQuery} protect={protect} notify={notify} history={page==='History'}/>}
@@ -59,7 +60,7 @@ export default function App(){
           {page==='Settings'&&<SettingsPage settings={settings} update={updateSetting} protect={protect} notify={notify}/>}
         </div>
       </main>
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 flex justify-start overflow-x-auto gap-1 border-t border-[#e4eae5] bg-white/95 px-1 py-2 backdrop-blur dark:bg-[#17231d] dark:border-[#26382f]">{nav.map(([label,Icon])=><button key={label} onClick={()=>setPage(label)} className={`flex min-w-[58px] flex-col items-center gap-1 px-1 py-1 text-[9px] font-semibold ${page===label?'text-[#14704f]':'muted'}`}><Icon size={19}/>{label==='Scan QR'?'Scan':label}</button>)}</nav>
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 flex justify-start overflow-x-auto gap-1 border-t border-[#132a4b] bg-[#081a36]/95 px-1 py-2 text-white backdrop-blur">{nav.map(([label,Icon])=><button key={label} onClick={()=>setPage(label)} className={`flex min-w-[58px] flex-col items-center gap-1 px-1 py-1 text-[9px] font-semibold ${page===label?'text-[#74b2ff]':'text-slate-400'}`}><Icon size={19}/>{label==='Scan QR'?'Scan':label}</button>)}</nav>
     </div>}
     {toast&&<div role="status" className="fixed z-50 bottom-20 md:bottom-6 right-4 max-w-sm rounded-xl bg-[#17251f] text-white shadow-xl px-4 py-3 text-sm flex gap-2 items-center"><Check size={17} className="text-emerald-300"/>{toast}</div>}
   </div>;
@@ -68,21 +69,86 @@ export default function App(){
 function Setup({onDone}:{onDone:(pin:string,recovery:string)=>void}){
   const [pin,setPin]=useState('');const [confirm,setConfirm]=useState('');const [recovery,setRecovery]=useState('');const [show,setShow]=useState(false);const [error,setError]=useState('');
   const create=()=>{if(!/^\d{6,12}$/.test(pin)){setError('Use a PIN of 6–12 digits.');return}if(pin!==confirm){setError('PINs do not match.');return}const key=makeRecoveryKey();setRecovery(key);setShow(true);};
-  return <div className="min-h-screen flex items-center justify-center p-5 bg-[#f4f6f2]"><div className="surface max-w-lg w-full p-7 md:p-9"><div className="w-12 h-12 rounded-2xl bg-[#e8f4ec] text-[#14704f] grid place-items-center mb-5"><ShieldCheck/></div><p className="text-xs uppercase tracking-widest text-[#14704f] font-extrabold">First-run setup</p><h1 className="text-2xl font-bold mt-1">Secure this meal desk</h1><p className="muted text-sm leading-6">Create an administrator PIN. Your records remain in this browser profile and are not uploaded.</p>{!show?<div className="space-y-3 mt-6"><input className="field" inputMode="numeric" type="password" placeholder="Administrator PIN (6–12 digits)" value={pin} onChange={e=>setPin(e.target.value)}/><input className="field" inputMode="numeric" type="password" placeholder="Confirm PIN" value={confirm} onChange={e=>setConfirm(e.target.value)}/>{error&&<div className="text-sm text-red-600">{error}</div>}<button className="btn btn-primary w-full" onClick={create}>Create local administrator PIN</button></div>:<div className="mt-5"><div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><b>Save this recovery key now.</b> It is shown only once. If the PIN is forgotten, this key allows setting a new one.<div className="font-mono font-bold text-lg tracking-wider mt-3 select-all">{recovery}</div></div><button className="btn btn-primary w-full mt-4" onClick={()=>onDone(pin,recovery)}>I saved it — continue</button></div>}<p className="muted text-xs mt-5">The PIN is salted and hashed. It is not a substitute for securing the tablet itself.</p></div></div>
+  return <div className="min-h-screen flex items-center justify-center p-5 bg-[#f4f6f2]"><div className="surface max-w-lg w-full p-7 md:p-9"><div className="w-12 h-12 rounded-2xl bg-[#e8f4ec] text-[#14704f] grid place-items-center mb-5"><ShieldCheck/></div><p className="text-[10px] uppercase tracking-[.12em] text-[#176ff5] font-extrabold leading-4">{schoolName}</p><p className="text-xs uppercase tracking-widest text-[#176ff5] font-extrabold mt-2">First-run setup</p><h1 className="text-2xl font-bold mt-1">Secure this meal desk</h1><p className="muted text-sm leading-6">Create an administrator PIN. Your records remain in this browser profile and are not uploaded.</p>{!show?<div className="space-y-3 mt-6"><input className="field" inputMode="numeric" type="password" placeholder="Administrator PIN (6–12 digits)" value={pin} onChange={e=>setPin(e.target.value)}/><input className="field" inputMode="numeric" type="password" placeholder="Confirm PIN" value={confirm} onChange={e=>setConfirm(e.target.value)}/>{error&&<div className="text-sm text-red-600">{error}</div>}<button className="btn btn-primary w-full" onClick={create}>Create local administrator PIN</button></div>:<div className="mt-5"><div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><b>Save this recovery key now.</b> It is shown only once. If the PIN is forgotten, this key allows setting a new one.<div className="font-mono font-bold text-lg tracking-wider mt-3 select-all">{recovery}</div></div><button className="btn btn-primary w-full mt-4" onClick={()=>onDone(pin,recovery)}>I saved it — continue</button></div>}<p className="muted text-xs mt-5">The PIN is salted and hashed. It is not a substitute for securing the tablet itself.</p></div></div>
 }
 
-function Dashboard({students,records,audits,setPage}:{students:Student[];records:Attendance[];audits:any[];setPage:(p:Page)=>void}){
-  const today=localDateKey();const todayRows=records.filter(r=>r.date===today);const byMeal=mealTypes.map(mealType=>({mealType,count:todayRows.filter(r=>r.mealType===mealType).length,remaining:Math.max(students.length-todayRows.filter(r=>r.mealType===mealType).length,0)}));
+function Dashboard({students,records,audits,setPage,activeMeal}:{students:Student[];records:Attendance[];audits:any[];setPage:(p:Page)=>void;activeMeal:MealType}){
+  const today=localDateKey();
+  const todayRows=records.filter(r=>r.date===today);
+  const byMeal=mealTypes.map(mealType=>({mealType,count:todayRows.filter(r=>r.mealType===mealType).length,remaining:Math.max(students.length-todayRows.filter(r=>r.mealType===mealType).length,0)}));
   const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=localDateKey(d);return {day:d.toLocaleDateString([],{weekday:'short'}),date:key,...Object.fromEntries(mealTypes.map(m=>[m,records.filter(r=>r.date===key&&r.mealType===m).length]))}});
-  return <><div className="flex flex-wrap justify-between gap-3 items-end mb-6"><div><div className="text-xs uppercase tracking-[.15em] font-bold text-[#14704f]">Daily overview</div><h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">Meal service at a glance</h1><p className="muted text-sm mt-1">Today’s activity, kept in sync on this device.</p></div><button className="btn btn-primary" onClick={()=>setPage('Scan QR')}><Camera size={17}/>Open scanner</button></div>
-    <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5"><Metric icon={<GraduationCap/>} label="Registered students" value={students.length} detail="Active roster"/><Metric icon={<Utensils/>} label="Meals served today" value={todayRows.length} detail="All meal sessions"/><Metric icon={<Clock3/>} label="Last scan" value={todayRows[0]?fmtTime(todayRows[0].scannedAt):'—'} detail={todayRows[0]?.studentId??'No scans yet'}/><Metric icon={<WifiOff/>} label="Local storage" value="On device" detail="IndexedDB · no cloud sync"/></div>
-    <div className="grid xl:grid-cols-[1.4fr_1fr] gap-5"><section className="surface p-5"><div className="flex justify-between items-center mb-5"><div><h2 className="font-bold text-lg">Today by meal</h2><p className="muted text-xs mt-1">Attendance and students remaining</p></div><span className="pill bg-[#f1f5f1] text-[#53635a]">{fmtDate(today)}</span></div><div className="space-y-4">{byMeal.map(x=><div key={x.mealType}><div className="flex justify-between items-center mb-2"><div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{background:mealColor(x.mealType)}}/><b className="text-sm">{x.mealType}</b></div><div className="text-sm"><b>{x.count}</b><span className="muted"> served · {x.remaining} not yet</span></div></div><div className="h-2.5 rounded-full bg-[#edf1ed] overflow-hidden"><div className="h-full rounded-full" style={{width:`${students.length?Math.min(100,x.count/students.length*100):0}%`,background:mealColor(x.mealType)}}/></div></div>)}</div><div className="mt-6 h-[210px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={days}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8eee9"/><XAxis dataKey="day" axisLine={false} tickLine={false}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} width={32}/><Tooltip/><Bar dataKey="Breakfast" fill={mealColor('Breakfast')} radius={[5,5,0,0]}/><Bar dataKey="Lunch" fill={mealColor('Lunch')} radius={[5,5,0,0]}/><Bar dataKey="Dinner" fill={mealColor('Dinner')} radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></section>
-    <section className="surface p-5"><div className="flex justify-between items-center mb-4"><div><h2 className="font-bold text-lg">Recent activity</h2><p className="muted text-xs mt-1">Latest meal scans on this tablet</p></div><button onClick={()=>setPage('History')} className="text-sm text-[#14704f] font-bold">View history</button></div>{records.length===0?<Empty icon={<ClipboardList/>} title="No attendance yet" text="Your recent scans will show here."/>:<div className="space-y-1">{records.slice(0,7).map((r,i)=>{const s=students.find(x=>x.id===r.studentId);return <div key={`${r.studentId}-${r.date}-${r.mealType}`} className="flex items-center gap-3 py-3 border-b border-[#eef2ee] last:border-0"><div className="w-9 h-9 rounded-xl bg-[#edf5ef] text-[#14704f] grid place-items-center font-bold text-xs">{(s?.fullName??r.studentId).split(' ').map(x=>x[0]).slice(0,2).join('')}</div><div className="min-w-0 flex-1"><div className="font-semibold text-sm truncate">{s?.fullName??r.studentId}</div><div className="muted text-xs">{r.mealType} · {s?`${s.grade} / ${s.className}`:'student'}</div></div><span className="text-xs muted">{fmtTime(r.scannedAt)}</span></div>})}</div>}
-      <div className="mt-5 rounded-xl bg-[#f4f8f5] dark:bg-[#1e2c24] p-4"><div className="font-bold text-sm">On-device activity log</div><div className="muted text-xs mt-1">{audits.length} recent local events · offline-ready</div></div>
-    </section></div>
-  </>
+  const servedForSelectedMeal=new Set(todayRows.filter(r=>r.mealType===activeMeal).map(r=>r.studentId)).size;
+  const attendanceRate=students.length?Math.min(100,Math.round(servedForSelectedMeal/students.length*100)):0;
+  const mealIcon=(meal:MealType)=>meal==='Breakfast'?Sun:meal==='Lunch'?Utensils:Moon;
+  const mealTone=(meal:MealType)=>meal==='Breakfast'?'meal-breakfast':meal==='Lunch'?'meal-lunch':'meal-dinner';
+  return <div className="space-y-5">
+    <section className="campus-hero relative overflow-hidden rounded-[26px] px-6 py-6 md:px-8 md:py-7 text-white">
+      <div className="campus-art absolute right-0 bottom-0 h-full w-[74%] md:w-[64%] pointer-events-none" aria-hidden="true">
+        <svg viewBox="0 0 640 280" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
+          <circle cx="523" cy="53" r="30" fill="#ffe49b" opacity=".9"/>
+          <path d="M0 215C92 169 145 188 230 212s147 9 210-20 136-21 200 7v81H0z" fill="#54a0b5" opacity=".45"/>
+          <path d="M0 239c93-34 172-12 252 9s167 1 231-25 116-15 157 2v55H0z" fill="#69b48b" opacity=".55"/>
+          <g opacity=".94">
+            <path d="M190 245V120h259v125z" fill="#e6f0fa"/>
+            <path d="M172 123 320 67l147 56z" fill="#f6cb84"/>
+            <path d="M213 144h51v43h-51zm72 0h51v43h-51zm72 0h51v43h-51zM213 201h51v44h-51zm72 0h51v44h-51z" fill="#3f72a1"/>
+            <path d="M357 197h51v48h-51z" fill="#93b9d7"/>
+            <path d="M170 245h300v9H170z" fill="#f4d8a9"/>
+            <path d="M307 91h26v19h-26z" fill="#fff0cd"/>
+          </g>
+          <g fill="#184d69" opacity=".85">
+            <path d="M95 239v-50h7v50z"/><circle cx="98" cy="177" r="25"/><circle cx="80" cy="194" r="19"/><circle cx="115" cy="194" r="20"/>
+            <path d="M515 245v-56h8v56z"/><circle cx="519" cy="175" r="25"/><circle cx="500" cy="194" r="19"/><circle cx="537" cy="194" r="20"/>
+          </g>
+          <path d="M0 257h640v23H0z" fill="#0b244e" opacity=".5"/>
+        </svg>
+      </div>
+      <div className="campus-date"><CalendarDays size={16}/>{new Date().toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div>
+      <div className="relative z-10 max-w-[94%] pt-12 md:max-w-[66%] md:pt-1">
+        <p className="campus-school">{schoolName}</p>
+        <h1 className="campus-title">Welcome to MealTrack</h1>
+        <p className="campus-tagline">Smart. Fast. Reliable.</p>
+        <p className="campus-intro">A brighter, simpler way to keep every meal on track—right here on this device.</p>
+        <button className="campus-cta mt-4" onClick={()=>setPage('Scan QR')}><Camera size={17}/>Open meal scanner</button>
+      </div>
+    </section>
+
+    <div className="grid xl:grid-cols-[minmax(0,1fr)_310px] gap-5 items-stretch">
+      <div className="space-y-5 min-w-0">
+        <div className="grid sm:grid-cols-3 gap-4">
+          <Metric icon={<Users size={21}/>} label="Registered students" value={students.length} detail="Active school roster" tone="metric-students"/>
+          <Metric icon={<Utensils size={21}/>} label="Meals served today" value={todayRows.length} detail="Across all meal sessions" tone="metric-meals"/>
+          <Metric icon={<Activity size={21}/>} label={`${activeMeal} attendance`} value={`${attendanceRate}%`} detail={`${servedForSelectedMeal} of ${students.length} students served`} tone="metric-attendance"/>
+        </div>
+
+        <section className="grid md:grid-cols-3 gap-4" aria-label="Meal attendance by session">
+          {byMeal.map(x=>{
+            const Icon=mealIcon(x.mealType);const percent=students.length?Math.min(100,Math.round(x.count/students.length*100)):0;
+            return <div key={x.mealType} className={`meal-card ${mealTone(x.mealType)}`}>
+              <div className="flex items-start justify-between gap-2"><div><div className="meal-label">Meal session</div><h2 className="meal-title">{x.mealType}</h2></div><span className="meal-icon"><Icon size={22}/></span></div>
+              <div className="meal-count"><strong>{x.count}</strong><span> / {students.length}</span></div>
+              <div className="meal-meta">{x.remaining} remaining · {percent}% served</div>
+              <div className="meal-track"><span style={{width:`${percent}%`}}/></div>
+              <button className="meal-action" onClick={()=>setPage('Scan QR')}>Open scanner <span aria-hidden="true">→</span></button>
+            </div>
+          })}
+        </section>
+
+        <section className="surface p-5 md:p-6 dashboard-chart">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold text-lg">Meal service trend</h2><p className="muted text-xs mt-1">Meals recorded on this tablet · past 7 days</p></div><span className="pill bg-blue-50 text-blue-700">{fmtDate(today)}</span></div>
+          <div className="h-[220px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={days}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dce6f2"/><XAxis dataKey="day" axisLine={false} tickLine={false}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} width={32}/><Tooltip/><Bar dataKey="Breakfast" fill={mealColor('Breakfast')} radius={[5,5,0,0]}/><Bar dataKey="Lunch" fill={mealColor('Lunch')} radius={[5,5,0,0]}/><Bar dataKey="Dinner" fill={mealColor('Dinner')} radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div>
+        </section>
+      </div>
+
+      <section className="surface p-5 recent-panel">
+        <div className="flex justify-between items-center mb-4"><div><h2 className="font-bold text-lg">Recent activity</h2><p className="muted text-xs mt-1">Latest scans on this tablet</p></div><button onClick={()=>setPage('History')} className="text-sm text-blue-700 font-bold">View all →</button></div>
+        {records.length===0?<Empty icon={<ClipboardList/>} title="No attendance yet" text="Your recent scans will show here."/>:<div className="space-y-1">{records.slice(0,7).map(r=>{const student=students.find(x=>x.id===r.studentId);return <div key={`${r.studentId}-${r.date}-${r.mealType}`} className="activity-row"><span className="activity-check"><Check size={16}/></span><div className="min-w-0 flex-1"><div className="font-semibold text-sm truncate">{student?.fullName??r.studentId}</div><div className="muted text-xs truncate">{r.studentId} · {r.mealType}</div></div><span className="text-[11px] muted whitespace-nowrap">{fmtTime(r.scannedAt)}</span></div>})}</div>}
+        <div className="activity-footer"><div className="font-bold text-sm">On-device activity log</div><div className="muted text-xs mt-1">{audits.length} recent local events · offline-ready</div><div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700"><WifiOff size={12}/>LOCAL & SECURE</div></div>
+      </section>
+    </div>
+  </div>;
 }
-function Metric({icon,label,value,detail}:{icon:any;label:string;value:any;detail:string}){return <div className="surface p-4"><div className="flex justify-between items-start"><div className="muted text-xs font-semibold">{label}</div><span className="w-9 h-9 rounded-xl bg-[#edf5ef] text-[#14704f] grid place-items-center">{icon}</span></div><div className="text-2xl font-extrabold mt-3">{value}</div><div className="muted text-xs mt-1">{detail}</div></div>}
+function Metric({icon,label,value,detail,tone='metric-students'}:{icon:any;label:string;value:any;detail:string;tone?:string}){return <div className={`metric-card ${tone}`}><div className="flex justify-between items-start gap-2"><div className="metric-label">{label}</div><span className="metric-icon">{icon}</span></div><div className="metric-value">{value}</div><div className="metric-detail">{detail}</div></div>}
 function Empty({icon,title,text}:{icon:any;title:string;text:string}){return <div className="py-12 text-center"><div className="mx-auto w-12 h-12 rounded-2xl bg-[#f0f5f1] text-[#6d8175] grid place-items-center">{icon}</div><b className="block mt-3">{title}</b><p className="muted text-sm">{text}</p></div>}
 
 function Scanner({meal,students,settings,onMeal,notify}:{meal:MealType;students:Student[];settings:AppSettings;onMeal:(m:MealType)=>void;notify:(s:string)=>void}){
