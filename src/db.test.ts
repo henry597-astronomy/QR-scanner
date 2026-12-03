@@ -1,9 +1,17 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { db, recordMeal, type MealType } from './db';
+import { db, getSettings, recordMeal, type MealType } from './db';
 
 beforeEach(async () => { await db.delete(); await db.open(); });
 afterEach(async () => { await db.delete(); });
+
+describe('local settings', () => {
+  it('reads defaults in the read-only transaction used by live queries without writing', async () => {
+    const settings = await db.transaction('r', db.settings, () => getSettings());
+    expect(settings).toMatchObject({ key: 'main', setupComplete: false, activeMeal: 'Breakfast' });
+    expect(await db.settings.count()).toBe(0);
+  });
+});
 
 describe('local meal attendance', () => {
   it('allows one record per student, local date and meal and rejects a duplicate', async () => {

@@ -31,9 +31,8 @@ export const defaultSettings: AppSettings = {
   schedules: { Breakfast: { start: '07:00', end: '09:00' }, Lunch: { start: '12:00', end: '14:00' }, Dinner: { start: '18:00', end: '20:00' } },
 };
 export async function getSettings(): Promise<AppSettings> {
-  let row = await db.settings.get('main');
-  if (!row) { row = defaultSettings; await db.settings.put(row); }
-  return { ...defaultSettings, ...row, schedules: { ...defaultSettings.schedules, ...row.schedules } };
+  const row = await db.settings.get('main');
+  return { ...defaultSettings, ...row, schedules: { ...defaultSettings.schedules, ...row?.schedules } };
 }
 export function localDateKey(date = new Date()): string {
   const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, '0'), d = String(date.getDate()).padStart(2, '0');
